@@ -1,13 +1,14 @@
-import { arrange, bankerSplit, deal, exact, ranks, rating, result, score, setKey, splits } from "./solver.mjs";
+import { arrange, bankerSplit, deal, exact, ranks, rating, result, score, setKey, splits } from "./solver.mjs?v=rws-rankings";
 
 const $ = id => document.getElementById(id);
 const inputs = [...$("inputs").querySelectorAll("input")];
-const readSettings = () => ({gong:$("gong").checked, ties:$("ties").value, style:$("banker").value});
+const readSettings = () => ({gong:$("gong").checked, ties:$("ties").value, style:$("banker").value, ranking:$("ranking").value});
 const styleNames = {weak:"Banker maximizes weak", strong:"Banker maximizes strong", mixed:"Banker uses a 50/50 mix"};
+const rankingNames = {rws:"RWS rankings", points:"Points only"};
 const signed = (value, digits=3) => (value>0 ? "+" : "") + value.toFixed(digits);
 const percent = value => (value*100).toFixed(1) + "%";
 const cardsText = cards => cards.map(rank => ranks[rank]).join(" · ");
-const splitText = split => `Weak ${cardsText(split.top)} (${rating(split.low)}) · Strong ${cardsText(split.bottom)} (${rating(split.high)})`;
+const splitText = (split, ranking) => `Weak ${cardsText(split.top)} (${rating(split.low, ranking)}) · Strong ${cardsText(split.bottom)} (${rating(split.high, ranking)})`;
 const labels = {"-1":"Loss", 0:"Push", 1:"Win"};
 let activeTab = "play";
 let round;
@@ -64,7 +65,7 @@ function draggable(button, type, id) {
 }
 
 function renderPlay() {
-  const {gong} = readSettings();
+  const {gong,ranking} = readSettings();
   $("tray").replaceChildren();
   $("play-weak").replaceChildren();
   $("play-strong").replaceChildren();
@@ -108,22 +109,22 @@ function renderPlay() {
   }
   const needsCards = round.slots.includes(null);
   const cards = round.slots.map(id => round.hand[id]);
-  const invalid = !needsCards && score(cards[0],cards[1],gong) > score(cards[2],cards[3],gong);
+  const invalid = !needsCards && score(cards[0],cards[1],gong,ranking) > score(cards[2],cards[3],gong,ranking);
   $("lock").disabled = round.locked || needsCards || invalid;
   if (!round.locked) $("play-message").textContent = invalid ? "The weak row must rank at or below the strong row." : "";
 }
 
-function renderMatchup(player = null, banker = null) {
+function renderMatchup(player = null, banker = null, ranking) {
   const bankerHand = $("banker-hand");
   bankerHand.classList.toggle("is-revealed", Boolean(banker));
   bankerHand.setAttribute("aria-label", banker ? "Computer’s revealed hand" : "Computer’s face-down cards");
   const backs = '<span class="card banker-card banker-back" aria-hidden="true">♠</span>'.repeat(2);
   $("banker-weak").innerHTML = banker ? cardFaces(banker.top, "banker-card") : backs;
   $("banker-strong").innerHTML = banker ? cardFaces(banker.bottom, "banker-card") : backs;
-  $("banker-low").textContent = banker ? rating(banker.low) : "";
-  $("banker-high").textContent = banker ? rating(banker.high) : "";
-  $("player-low").textContent = player ? rating(player.low) : "";
-  $("player-high").textContent = player ? rating(player.high) : "";
+  $("banker-low").textContent = banker ? rating(banker.low, ranking) : "";
+  $("banker-high").textContent = banker ? rating(banker.high, ranking) : "";
+  $("player-low").textContent = player ? rating(player.low, ranking) : "";
+  $("player-high").textContent = player ? rating(player.high, ranking) : "";
 }
 
 function odds(row) {
@@ -132,12 +133,12 @@ function odds(row) {
 
 $("lock").onclick = () => {
   if ($("lock").disabled || round.locked) return;
-  const {gong,ties,style} = readSettings();
+  const {gong,ties,style,ranking} = readSettings();
   const cards = round.slots.map(id => round.hand[id]);
-  const player = arrange(cards.slice(2),cards.slice(0,2),gong);
+  const player = arrange(cards.slice(2),cards.slice(0,2),gong,ranking);
   const usedStyle = style==="mixed"?round.mixedStyle:style;
-  const banker = bankerSplit(splits(round.banker,gong),usedStyle);
-  const rows = exact(round.hand,gong,ties,style);
+  const banker = bankerSplit(splits(round.banker,gong,ranking),usedStyle);
+  const rows = exact(round.hand,gong,ties,style,ranking);
   const pick = rows.find(row => setKey(row) === setKey(player));
   const best = rows[0];
   const pay = result(player.high,player.low,banker.high,banker.low,ties);
@@ -145,11 +146,11 @@ $("lock").onclick = () => {
   tally[pay===1?"wins":pay===0?"pushes":"losses"]++;
   round.locked = true;
   const isBest = pick.net === best.net;
-  renderMatchup(player, banker);
+  renderMatchup(player, banker, ranking);
   $("reveal").innerHTML = `<div class="notice">
     <h3 class="result-title">${labels[pay]} · ${signed(pay,0)} pts</h3>
     <p class="move-feedback${isBest ? " best-move" : ""}"><strong>${isBest ? "You picked a highest-EV move." : "You picked a lower-EV move."}</strong> Your split: ${signed(pick.ev)} pts/deal.</p>
-    ${isBest ? "" : `<p>Best split: ${splitText(best)} · ${signed(best.ev)} pts/deal (${signed(best.ev-pick.ev)} higher).</p>`}
+    ${isBest ? "" : `<p>Best split: ${splitText(best, ranking)} · ${signed(best.ev)} pts/deal (${signed(best.ev-pick.ev)} higher).</p>`}
     <details><summary>Show your pre-reveal odds</summary><p>${odds(pick)}</p><p class="meta">${styleNames[style]}</p></details>
     </div>`;
   $("lock").hidden = true;
@@ -210,9 +211,9 @@ function cardFaces(cards, className) {
   return cards.map(rank => `<span class="card ${className}">${ranks[rank]}</span>`).join("");
 }
 
-function splitRow(label, cards, value) {
+function splitRow(label, cards, value, ranking) {
   return `<div class="split-row">
-    <div><strong>${label}</strong><span class="split-rating">${rating(value)}</span></div>
+    <div><strong>${label}</strong><span class="split-rating">${rating(value, ranking)}</span></div>
     <div class="split-cards">${cardFaces(cards, "split-card")}</div>
   </div>`;
 }
@@ -228,14 +229,14 @@ function calculate() {
     $("calculation").textContent = "Enter four ranks to compare the splits.";
     return;
   }
-  const {gong,ties,style} = readSettings();
-  const rows = exact(hand,gong,ties,style);
-  $("calculation").innerHTML = `<p class="meta">${styleNames[style]} · Exact odds across 194,580 possible banker hands</p>
+  const {gong,ties,style,ranking} = readSettings();
+  const rows = exact(hand,gong,ties,style,ranking);
+  $("calculation").innerHTML = `<p class="meta">${rankingNames[ranking]} · ${styleNames[style]} · Exact odds across 194,580 possible banker hands</p>
     <div class="split-options">${rows.map(row => {
       const best = row.net === rows[0].net;
       return `<article class="arrangement${best ? " best" : ""}">
-        ${splitRow("Front (weak)", row.top, row.low)}
-        ${splitRow("Back (strong)", row.bottom, row.high)}
+        ${splitRow("Front (weak)", row.top, row.low, ranking)}
+        ${splitRow("Back (strong)", row.bottom, row.high, ranking)}
         <dl class="split-stats">
           <div><dt>Win</dt><dd>${percent(row.win)}</dd></div>
           <div><dt>Push</dt><dd>${percent(row.push)}</dd></div>
@@ -246,49 +247,60 @@ function calculate() {
     }).join("")}</div>`;
 }
 
-function tipExample(title, top, bottom, ev) {
+function tipExample(title, top, bottom, ranking, ev) {
   const front = top.map(rank => ranks.indexOf(rank));
   const back = bottom.map(rank => ranks.indexOf(rank));
   return `<figure class="tip-example">
     <figcaption>${title}${ev === undefined ? "" : `<span>${signed(ev)} EV</span>`}</figcaption>
-    ${splitRow("Front", front, score(...front, true))}
-    ${splitRow("Back", back, score(...back, true))}
+    ${splitRow("Front", front, score(...front, true, ranking), ranking)}
+    ${splitRow("Back", back, score(...back, true, ranking), ranking)}
   </figure>`;
+}
+
+function tipFromSplit(title, split, ranking) {
+  const names = cards => cards.map(rank => ranks[rank]);
+  return tipExample(title, names(split.top), names(split.bottom), ranking, split.ev);
 }
 
 async function showFindings() {
   try {
     if (!findings) {
-      const response = await fetch("./findings.json?v=tie-strategy");
+      const response = await fetch("./findings.json?v=rws-rankings");
       if (!response.ok) throw new Error("Data unavailable");
       findings = await response.json();
     }
-    const {gong,ties} = readSettings();
-    const row = findings.find(row => row.gong===gong && row.ties===ties);
-    const baseline = findings.find(row => row.session);
+    const {gong,ties,ranking} = readSettings();
+    const comparison = findings.filter(row => row.gong === gong && row.ties === ties);
+    const row = comparison.find(row => row.ranking === ranking);
+    const baseline = findings.find(row => row.ranking === ranking && row.session);
     const session = baseline.session;
     const weakPoints = baseline.breakdown.weak.points;
     const strongPoints = baseline.breakdown.strong.points;
-    const tieHand = ["6","7","9","10"].map(rank => ranks.indexOf(rank));
-    const tieExamples = [
-      {title:"Banker takes ties", ...exact(tieHand,true,"banker","mixed")[0]},
-      {title:"Any tie pushes", ...exact(tieHand,true,"push","mixed")[0]},
-    ];
+    const ordinaryHand = ["A","3","6","K"].map(rank => ranks.indexOf(rank));
+    const tieRanks = ranking === "rws" ? ["A","6","10","K"] : ["6","7","9","10"];
+    const tieHand = tieRanks.map(rank => ranks.indexOf(rank));
+    const bankerTies = exact(tieHand,true,"banker","mixed",ranking)[0];
+    const pushTies = exact(tieHand,true,"push","mixed",ranking)[0];
     $("research").innerHTML = `
       <section class="research-block"><h3 class="tips-heading"><svg class="tips-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="8" y="4" width="11" height="15" rx="2"/><path d="M5 8v11a3 3 0 0 0 3 3h7m-3-10 1.5-2 1.5 2-1.5 2z"/></svg>How to set your hand</h3>
-      <p class="meta">Gong on · Even-money scoring</p>
+      <p class="meta">${rankingNames[ranking]} · Gong on · Even-money scoring</p>
       <ol class="strategy-tips" role="list">
       <li><h4>Break a pair for Gong when it upgrades the front enough</h4>
       <p>With banker taking ties, break 2–2 if Gong leaves at least 5 points in front. Break 8–8 if it leaves at least 7. Both cutoffs held against both banker styles. Here’s A–2–8–8 against the weak-hand banker.</p>
-      <div class="tip-examples">${baseline.example.map((option, i) => tipExample(i === 0 ? "Break the pair" : "Keep the pair", option.top, option.bottom, option.ev)).join("")}</div></li>
+      <div class="tip-examples">${baseline.example.map((option, i) => tipExample(i === 0 ? "Break the pair" : "Keep the pair", option.top, option.bottom, ranking, option.ev)).join("")}</div></li>
       <li><h4>Adjust ordinary point hands to the banker</h4>
       <p>With banker taking ties, maximize your back against a weak-hand banker (${percent(weakPoints[1]/weakPoints[0])} best) and your front against a strong-hand banker (${percent(strongPoints[1]/strongPoints[0])} best).</p>
-      <div class="tip-examples">${tipExample("Vs. weak-hand banker", ["A","K"], ["3","6"])}${tipExample("Vs. strong-hand banker", ["A","3"], ["6","K"])}</div></li>
+      <div class="tip-examples">${tipFromSplit("Vs. weak-hand banker", exact(ordinaryHand,true,"banker","weak",ranking)[0], ranking)}${tipFromSplit("Vs. strong-hand banker", exact(ordinaryHand,true,"banker","strong",ranking)[0], ranking)}</div></li>
       <li><h4>Check what a tied row is worth</h4>
       <p>When the banker takes ties, a tied row goes to the banker. When any tied row pushes the round, it can save you even if you lose the other row. Switching rules forces a different best split on ${percent(baseline.tieRulesChangeBest)} of deals against the 50/50 banker.</p>
-      <p>With 6–7–9–10, switch from 6 front / 6 back to 3 front / 9 back. A tied 9 can now save the round. Each diagram shows the best split and EV under its own tie rule.</p>
-      <div class="tip-examples">${tieExamples.map(({title, top, bottom, ev}) => tipExample(title, top.map(rank => ranks[rank]), bottom.map(rank => ranks[rank]), ev)).join("")}</div></li>
+      <p>With ${tieRanks.join("–")}, the best split depends on how a tied row is settled. The examples use a 50/50 banker.</p>
+      <div class="tip-examples">${tipFromSplit("Banker takes ties", bankerTies, ranking)}${tipFromSplit("Any tie pushes", pushTies, ranking)}</div></li>
       </ol></section>
+      <section class="research-block"><h3>Banker edge by ranking</h3>
+      <p>Expected points won by the banker per 100 deals, with the player choosing the best split for each matchup. Negative values favor the player.</p>
+      <p class="meta">${gong ? "Gong on" : "Gong off"} · ${ties === "banker" ? "Banker takes tied rows" : "Any tie pushes"} · Even-money scoring</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Ranking</th><th scope="col">Max front</th><th scope="col">Max back</th><th scope="col">50/50 mix</th></tr></thead>
+      <tbody>${comparison.map(item => `<tr><th scope="row">${rankingNames[item.ranking]}</th>${["weak","strong","mixed"].map(style => `<td>${(-100*item.study[style].optimal).toFixed(2)}%</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>
       <section class="research-block"><h3>Strategy matchups</h3>
       <p>Under the selected rules, both banker styles share an optimal split on ${percent(row.shared)} of deals. EV is points per deal.</p>
       <div class="table-wrap"><table><thead><tr><th scope="col">Banker</th><th scope="col">Best response</th><th scope="col">Max strong</th><th scope="col">Max weak</th><th scope="col">Keep pair¹</th><th scope="col">50/50 response</th></tr></thead>
@@ -317,7 +329,7 @@ document.querySelectorAll("[data-tab]").forEach(button => {
     if (activeTab==="findings") showFindings();
   };
 });
-for (const id of ["gong","ties","banker"]) $(id).onchange = () => {
+for (const id of ["gong","ties","banker","ranking"]) $(id).onchange = () => {
   if (!round.locked) renderPlay();
   if (activeTab==="calculate") calculate();
   if (activeTab==="findings") showFindings();

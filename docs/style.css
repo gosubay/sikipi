@@ -8,7 +8,11 @@ h1,h2,h3,p{margin:0}
 h1{font:700 clamp(43px,8vw,74px)/1 Georgia,serif;letter-spacing:-.045em}
 h1 span{font:500 .37em system-ui,sans-serif;letter-spacing:0;color:var(--gold);margin-left:.35em;white-space:nowrap}
 header p,.panel-heading p,footer,.meta{color:var(--muted);margin-top:7px}
-.motif{font-size:clamp(35px,9vw,84px);color:var(--gold);line-height:1}
+.ranking-control{display:grid;flex:none;align-self:start;gap:4px;text-align:right;color:var(--muted);font-size:.8rem}
+.ranking-control select{padding:5px 8px;color:var(--ink);font-size:.9rem}
+.ranking-rules{margin-bottom:18px}
+.ranking-rules p+p{margin-top:7px}
+@media(max-width:420px){.ranking-control select{padding:4px;font-size:.8rem}header{gap:8px}}
 button,select,input{font:inherit;color:inherit}
 button,select{cursor:pointer}
 button{min-height:44px;border:1px solid var(--line);border-radius:9px;background:#22382c;padding:8px 14px}

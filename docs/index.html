@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Play Si Ki Pi, compare exact odds for any four cards, and explore the best ways to split your hand.">
 <title>Si Ki Pi | Play &amp; Calculate</title>
-<link rel="stylesheet" href="./style.css?v=banker-reveal">
-<script type="module" src="./app.mjs?v=tie-strategy"></script>
+<link rel="stylesheet" href="./style.css?v=rws-rankings">
+<script type="module" src="./app.mjs?v=rws-rankings"></script>
 </head>
 <body>
 <main>
-<header><div><h1>Si Ki Pi <span lang="zh">四支配</span></h1><p>Split four cards into two hands. Beat the banker on both sides.</p></div><div class="motif" aria-hidden="true">♠</div></header>
+<header><div><h1>Si Ki Pi <span lang="zh">四支配</span></h1><p>Split four cards into two hands. Beat the banker on both sides.</p></div><label class="ranking-control">Hand ranking
+<select id="ranking"><option value="rws" selected>RWS rankings</option><option value="points">Points only</option></select>
+</label></header>
 <nav aria-label="Game modes">
 <button type="button" data-tab="play" aria-current="page">Play vs Computer</button>
 <button type="button" data-tab="calculate">Calculate</button>
@@ -60,8 +62,14 @@
 <div id="research" aria-live="polite"></div>
 </section>
 <section id="rules" class="panel" aria-labelledby="rules-heading" hidden>
-<div class="panel-heading"><div><h2 id="rules-heading">How to play Si Ki Pi</h2><p>Singapore CNY house rules</p></div></div>
+<div class="panel-heading"><div><h2 id="rules-heading">How to play Si Ki Pi</h2><p>Hand rankings and house rules</p></div></div>
 
+<section class="rules-block ranking-rules">
+<h3>Choose a hand ranking</h3>
+<p><strong>RWS rankings</strong> is the default. When two ordinary hands have the same nonzero total, the published RWS ranking table decides which card combination wins. K–6 beats 2–4 at 6 points, and A–K beats A–Q at 1. Suits have no effect. Two ordinary zero-point hands still tie.</p>
+<p><strong>Points only</strong> compares ordinary hands by total alone, so K–6 and 2–4 tie. Pairs and Gong keep their usual ranks.</p>
+<p class="rules-note">The Hand ranking menu at the top right changes hand order, comparisons and odds across the app. Gong, ties and banker style have their own controls. Both rankings use even-money scoring and the app’s banker strategies.</p>
+</section>
 <div class="rules-basics">
 <section class="rules-block">
 <h3>Split four cards</h3>
@@ -144,9 +152,9 @@
 <p class="rules-push"><strong>Push · 0 points</strong> You win the weak row and lose the strong row.</p>
 </section>
 
-<p class="meta notice">This preset uses points and omits suit bonuses, Bobo and Jin Gang payouts.</p>
+<p class="meta notice">Both variants omit side bets, commission and special payouts.</p>
 </section>
-<footer>Singapore CNY preset · Points only · Based on your selected house rules</footer>
+<footer>Practice game · Based on your selected house rules</footer>
 </main>
 </body>
 </html>
