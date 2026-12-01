@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Play Si Ki Pi, compare exact odds for any four cards, and explore the best ways to split your hand.">
 <title>Si Ki Pi | Play &amp; Calculate</title>
-<link rel="stylesheet" href="./style.css?v=visual-rules">
-<script type="module" src="./app.mjs?v=visual-rules"></script>
+<link rel="stylesheet" href="./style.css?v=home-rules">
+<script type="module" src="./app.mjs?v=home-rules"></script>
 </head>
 <body>
 <main>
@@ -99,6 +99,7 @@
 <div data-diagram="settle"></div>
 <p class="rules-note">A tied row goes to the banker. With <strong>Round pushes</strong>, any tied row makes the round worth 0.</p>
 <p class="rules-note casino-only">Casino win: +0.95 after the 5% commission. Loss: −1. Push: 0.</p>
+<p class="rules-note home-only">Home win: +1. No commission at home. Loss: −1. Push: 0.</p>
 </section>
 
 <section class="rules-block rules-round casino-only">
@@ -124,9 +125,15 @@
 </section>
 
 <section class="rules-block rules-round home-only">
-<h3>Home Game</h3>
-<p>The banker is <strong>not</strong> locked to the House Way chart — he may set Low and High freely, as long as High ranks at or above Low.</p>
-<p>Common house choices: a rotating banker (everyone shares the “banker wins ties” edge, no 5% commission), exact ties as a true push, and Gong on or off. There is no “foul” in Si Ki Pi — the app already prevents a weak row ranking above the strong row.</p>
+<h3>Home Game — how most families play it</h3>
+<p class="rules-note">Home rules vary by family. These are the commonly played ones — agree the variants before the first deal.</p>
+<p><strong>No commission.</strong> A win pays 1 to 1, even money.</p>
+<p><strong>Banker wins ties.</strong> An exactly tied row — including both hands at 0 — goes to the banker. That “copy” rule is the banker’s whole edge at home: about 1–2 points per 100 deals. It does not make the banker a winner against a player who splits well — the player who picks the best split still comes out about 1–4 points ahead per 100. With <strong>Round pushes</strong> instead, there is no banker edge at all.</p>
+<p><strong>The banker role rotates.</strong> Everyone takes a turn banking — the seat is a shared turn, not a money-maker. The banker sets Low and High freely (no House Way chart), and usually puts strength in the front.</p>
+<p><strong>Banker’s top 8 or more: losers pay double.</strong> If the banker’s front (Low) hand is 8 points or above, a losing player pays double. About 1 in 6 banker hands.</p>
+<p>Variants to agree first: Gong on or off, and ties as a true push instead of banker-wins-ties.</p>
+<div data-diagram="home-specials"></div>
+<p class="rules-note">Bobo, Jin Gang and the top-8 double are home-game extras from a 2016 CNY write-up — they vary by house and are NOT in the Play tally or the Calculator EV.</p>
 <p class="rules-note">In Home Game mode you can also pick “House Way (RWS chart)” as the banker style to compare it with Max weak and Max strong.</p>
 </section>
 
@@ -138,4 +145,5 @@
 </main>
 </body>
 </html>
+
 

@@ -274,19 +274,34 @@ const LADDER = [
 const ladderHTML = LADDER.map((rung, i) => `<div class="vrung"><span class="vrung-rank" aria-hidden="true">${i + 1}</span>${visualHand(rung.cards)}<div><strong>${rung.name}</strong><span>${rung.note}</span></div></div>`).join("");
 
 const SETTLE = [
-  {result:"Win both", points:"+1", cls:"win", note:"Casino: +0.95 after the 5% commission.", you:{low:[C(12,"♠"),C(8,"♥")], high:[C(0,"♦"),C(0,"♣")]}, banker:{low:[C(2,"♠"),C(3,"♥")], high:[C(3,"♦"),C(3,"♣")]}},
-  {result:"Stand Off", points:"0", cls:"push", note:"Win one, lose one — no payment either way.", you:{low:[C(12,"♠"),C(8,"♥")], high:[C(1,"♦"),C(7,"♣")]}, banker:{low:[C(2,"♠"),C(3,"♥")], high:[C(3,"♦"),C(3,"♣")]}},
-  {result:"Lose both", points:"−1", cls:"loss", note:"", you:{low:[C(2,"♠"),C(3,"♥")], high:[C(1,"♦"),C(7,"♣")]}, banker:{low:[C(12,"♠"),C(8,"♥")], high:[C(3,"♦"),C(3,"♣")]}},
+  {result:"Win both", points:"+1", cls:"win", noteCasino:"Casino: +0.95 after the 5% commission.", noteHome:"Home: +1 — no commission at home.", you:{low:[C(12,"♠"),C(8,"♥")], high:[C(0,"♦"),C(0,"♣")]}, banker:{low:[C(2,"♠"),C(3,"♥")], high:[C(3,"♦"),C(3,"♣")]}},
+  {result:"Stand Off", points:"0", cls:"push", noteCasino:"Win one, lose one — no payment either way.", noteHome:"Win one, lose one — no payment either way.", you:{low:[C(12,"♠"),C(8,"♥")], high:[C(1,"♦"),C(7,"♣")]}, banker:{low:[C(2,"♠"),C(3,"♥")], high:[C(3,"♦"),C(3,"♣")]}},
+  {result:"Lose both", points:"−1", cls:"loss", noteCasino:"", noteHome:"", you:{low:[C(2,"♠"),C(3,"♥")], high:[C(1,"♦"),C(7,"♣")]}, banker:{low:[C(12,"♠"),C(8,"♥")], high:[C(3,"♦"),C(3,"♣")]}},
 ];
-const outcomeChip = (you, banker) => {
+const outcomeChip = (you, banker, ties) => {
   const y = score(you[0].r, you[1].r, true, "rws");
   const b = score(banker[0].r, banker[1].r, true, "rws");
   if (y > b) return `<span class="voutcome voutcome-win">Win</span>`;
   if (y < b) return `<span class="voutcome voutcome-loss">Loss</span>`;
-  return `<span class="voutcome">Tie → Banker</span>`;
+  return `<span class="voutcome">${ties === "push" ? "Tie → Push" : "Tie → Banker"}</span>`;
 };
-const seatHTML = (title, seat, other) => `<div class="vseat"><h4>${title}</h4>${vset("LOW", seat.low, other ? outcomeChip(seat.low, other.low) : "")}${vset("HIGH", seat.high, other ? outcomeChip(seat.high, other.high) : "")}</div>`;
-const versusHTML = s => `<figure class="vversus"><figcaption><strong class="vresult vresult-${s.cls}">${s.result} · ${s.points}</strong>${s.note ? `<span>${s.note}</span>` : ""}</figcaption><div class="vversus-seats">${seatHTML("You", s.you, s.banker)}${seatHTML("Banker", s.banker, null)}</div></figure>`;
+const seatHTML = (title, seat, other, ties) => `<div class="vseat"><h4>${title}</h4>${vset("LOW", seat.low, other ? outcomeChip(seat.low, other.low, ties) : "")}${vset("HIGH", seat.high, other ? outcomeChip(seat.high, other.high, ties) : "")}</div>`;
+const versusHTML = (s, mode, ties) => {
+  const note = mode === "casino" ? s.noteCasino : s.noteHome;
+  return `<figure class="vversus"><figcaption><strong class="vresult vresult-${s.cls}">${s.result} · ${s.points}</strong>${note ? `<span>${note}</span>` : ""}</figcaption><div class="vversus-seats">${seatHTML("You", s.you, s.banker, ties)}${seatHTML("Banker", s.banker, null, ties)}</div></figure>`;
+};
+
+/* Home-game specials (single source: Nicodemus, "Most Dangerous + Rewarding
+   Games to Play During CNY", Medium, 2016 — house variations, not universal).
+   Bobo: the banker's two pairs (a pair in each hand) — players lose 3×.
+   Jin Gang: 10-J-Q-K — pays 4×. In the casino this is the worst hand
+   (two 0-point hands); at home some groups make it a jackpot. Neither is in
+   the Play tally or the Calculator EV. */
+const HOME_SPECIALS = [
+  {dealt:[C(0,"♠"),C(0,"♥"),C(12,"♦"),C(12,"♣")], low:[2,3], high:[0,1], name:"Bobo — banker's two pairs", note:"A pair in each hand. Players lose 3× their bet."},
+  {dealt:[C(9,"♠"),C(10,"♥"),C(11,"♦"),C(12,"♣")], low:[0,1], high:[2,3], name:"Jin Gang — 10, J, Q, K", note:"Pays 4×. In the casino this is the worst hand — two 0s."},
+];
+const homeSpecialsHTML = HOME_SPECIALS.map(d => `<figure class="vversus"><figcaption><strong class="vresult">${d.name}</strong><span>${d.note}</span></figcaption>${fullDiagram(d)}</figure>`).join("");
 
 const BONUS = [
   {cards:[C(0,"♠"),C(0,"♥"),C(0,"♦"),C(0,"♣")], name:"Four of a Kind", pays:"100 to 1"},
@@ -297,10 +312,12 @@ const BONUS = [
 const bonusHTML = `<div class="table-wrap"><table class="houseway-table visual"><thead><tr><th scope="col">Bonus Bet — your or the dealer’s 4 cards</th><th scope="col">Pays</th></tr></thead><tbody>${BONUS.map(b => `<tr><th scope="row"><span class="vbonus-name">${b.name}</span>${visualHand(b.cards)}</th><td>${b.pays}</td></tr>`).join("")}</tbody></table></div>`;
 
 function renderRules() {
+  const {mode, ties} = readSettings();
   const set = (key, html) => { const el = document.querySelector(`[data-diagram="${key}"]`); if (el) el.innerHTML = html; };
   set("split-intro", fullDiagram(INTRO));
   set("ladder", ladderHTML);
-  set("settle", SETTLE.map(versusHTML).join(""));
+  set("settle", SETTLE.map(s => versusHTML(s, mode, ties)).join(""));
+  set("home-specials", homeSpecialsHTML);
   set("houseway", `<div class="table-wrap"><table class="houseway-table visual"><thead><tr><th scope="col">Dealt</th><th scope="col">House Way set</th><th scope="col">Why</th></tr></thead><tbody>${RULE_DIAGRAMS.map(hwRow).join("")}</tbody></table></div>`);
   set("bonus", bonusHTML);
 }
@@ -357,7 +374,7 @@ async function showFindings() {
       if (!response.ok) throw new Error("Data unavailable");
       findings = await response.json();
     }
-    const {gong,ties,ranking} = readSettings();
+    const {gong,ties,ranking,mode} = readSettings();
     const comparison = findings.filter(row => row.gong === gong && row.ties === ties);
     const row = comparison.find(row => row.ranking === ranking);
     const baseline = findings.find(row => row.ranking === ranking && row.session);
@@ -371,7 +388,7 @@ async function showFindings() {
     const pushTies = exact(tieHand,true,"push","mixed",ranking)[0];
     $("research").innerHTML = `
       <section class="research-block"><h3 class="tips-heading"><svg class="tips-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="8" y="4" width="11" height="15" rx="2"/><path d="M5 8v11a3 3 0 0 0 3 3h7m-3-10 1.5-2 1.5 2-1.5 2z"/></svg>How to set your hand</h3>
-      <p class="meta">${rankingNames[ranking]} · Gong on · Even-money scoring (precomputed — casino wins pay 1 to 1 less 5% commission, so subtract 5% of the win rate from these EVs)</p>
+      <p class="meta">${rankingNames[ranking]} · Gong on · Even-money scoring (precomputed${mode === "casino" ? " — casino wins pay 1 to 1 less 5% commission, so subtract 5% of the win rate from these EVs" : ""})</p>
       <ol class="strategy-tips" role="list">
       <li><h4>Break a pair for Gong when it upgrades the front enough</h4>
       <p>With banker taking ties, break 2–2 if Gong leaves at least 5 points in front. Break 8–8 if it leaves at least 7. Both cutoffs held against both banker styles. Here’s A–2–8–8 against the weak-hand banker.</p>
@@ -399,7 +416,7 @@ async function showFindings() {
       <div class="table-wrap"><table><thead><tr><th scope="col">Rounds</th><th scope="col">Ahead</th><th scope="col">Tied</th><th scope="col">Behind</th></tr></thead><tbody>
       ${Object.entries(session.outcomes).map(([rounds,[behind,tied,ahead]])=>`<tr><th scope="row">${rounds}</th><td>${percent(ahead/session.sessions)}</td><td>${percent(tied/session.sessions)}</td><td>${percent(behind/session.sessions)}</td></tr>`).join("")}
       </tbody></table></div><p class="meta">${session.sessions.toLocaleString()} seeded sessions. The 20-round result uses the first 20 deals of each 50-round session.</p></section>
-      <details class="research-block"><summary>How we calculated this</summary><p>Each of 270,725 physical starting hands is weighted equally. For each hand, we enumerate the equivalent rank patterns for all 194,580 possible banker hands from the remaining deck. We compare both pure banker rules and their 50/50 mixture. The CNY preset uses even-money points and split comparisons by rank or point total. Suit bonuses, Bobo, and Jin Gang payouts are outside this preset.</p></details>`;
+      <details class="research-block"><summary>How we calculated this</summary><p>Each of 270,725 physical starting hands is weighted equally. For each hand, we enumerate the equivalent rank patterns for all 194,580 possible banker hands from the remaining deck. We compare both pure banker rules and their 50/50 mixture. The CNY preset uses even-money points and split comparisons by rank or point total. Bobo, Jin Gang and the banker's-top-8 double are home-game extras and are outside this preset.</p></details>`;
   } catch {
     $("research").textContent = "Findings could not load. Open this page through a local web server or a deployed URL.";
   }
@@ -419,6 +436,7 @@ document.querySelectorAll("[data-tab]").forEach(button => {
 });
 for (const id of ["gong","ties","banker","ranking"]) $(id).onchange = () => {
   if (!round.locked) renderPlay();
+  renderRules();
   if (activeTab==="calculate") calculate();
   if (activeTab==="findings") showFindings();
 };
@@ -433,9 +451,10 @@ function applyMode() {
   $("ranking").disabled = locked;
   $("mode-note").textContent = locked
     ? "Casino mode locks these to RWS: RWS rankings, Gong on, banker takes ties, House Way banker, 5% commission on wins."
-    : "Home Game: every rule is yours to change. Try House Way (RWS chart) as a banker style to compare it with Max weak / Max strong.";
+    : "Home Game: no commission, banker wins ties by default. Every rule is yours to change — try House Way (RWS chart) as a banker style to compare it with Max weak / Max strong.";
   for (const el of document.querySelectorAll(".casino-only")) el.hidden = !locked;
   for (const el of document.querySelectorAll(".home-only")) el.hidden = locked;
+  renderRules();
   if (round && !round.locked) renderPlay();
   renderScore();
   if (activeTab==="calculate") calculate();
@@ -448,4 +467,5 @@ renderRules();
 applyMode();
 renderScore();
 nextRound();
+
 
