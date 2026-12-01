@@ -1,9 +1,15 @@
-import { arrange, bankerSplit, deal, exact, ranks, rating, result, score, setKey, splits } from "./solver.mjs?v=rws-rankings";
+import { arrange, bankerSplit, deal, exact, ranks, rating, result, score, setKey, splits } from "./solver.mjs?v=casino-mode";
 
 const $ = id => document.getElementById(id);
 const inputs = [...$("inputs").querySelectorAll("input")];
-const readSettings = () => ({gong:$("gong").checked, ties:$("ties").value, style:$("banker").value, ranking:$("ranking").value});
-const styleNames = {weak:"Banker maximizes weak", strong:"Banker maximizes strong", mixed:"Banker uses a 50/50 mix"};
+// Mode: "casino" forces the RWS rules (RWS rankings, Gong on, banker takes
+// ties, House Way banker, 5% commission on wins). "home" unlocks every control.
+const readSettings = () => {
+  const mode = $("mode").value;
+  if (mode === "casino") return {mode, gong:true, ties:"banker", style:"houseway", ranking:"rws", commission:0.05};
+  return {mode, gong:$("gong").checked, ties:$("ties").value, style:$("banker").value, ranking:$("ranking").value, commission:0};
+};
+const styleNames = {weak:"Banker maximizes weak", strong:"Banker maximizes strong", mixed:"Banker uses a 50/50 mix", houseway:"Banker follows RWS House Way"};
 const rankingNames = {rws:"RWS rankings", points:"Points only"};
 const signed = (value, digits=3) => (value>0 ? "+" : "") + value.toFixed(digits);
 const percent = value => (value*100).toFixed(1) + "%";
@@ -35,7 +41,8 @@ function nextRound() {
 }
 
 function renderScore() {
-  $("tally").innerHTML = `<strong>${signed(tally.points,0)} pts</strong><span>${tally.wins} wins · ${tally.pushes} pushes · ${tally.losses} losses</span>`;
+  const digits = $("mode").value === "casino" ? 2 : 0;
+  $("tally").innerHTML = `<strong>${signed(tally.points,digits)} pts</strong><span>${tally.wins} wins · ${tally.pushes} pushes · ${tally.losses} losses</span>`;
 }
 
 function place(slot, card) {
@@ -133,25 +140,27 @@ function odds(row) {
 
 $("lock").onclick = () => {
   if ($("lock").disabled || round.locked) return;
-  const {gong,ties,style,ranking} = readSettings();
+  const {gong,ties,style,ranking,commission,mode} = readSettings();
   const cards = round.slots.map(id => round.hand[id]);
   const player = arrange(cards.slice(2),cards.slice(0,2),gong,ranking);
   const usedStyle = style==="mixed"?round.mixedStyle:style;
-  const banker = bankerSplit(splits(round.banker,gong,ranking),usedStyle);
-  const rows = exact(round.hand,gong,ties,style,ranking);
+  const banker = bankerSplit(splits(round.banker,gong,ranking),usedStyle,gong,ranking);
+  const rows = exact(round.hand,gong,ties,style,ranking,commission);
   const pick = rows.find(row => setKey(row) === setKey(player));
   const best = rows[0];
   const pay = result(player.high,player.low,banker.high,banker.low,ties);
-  tally.points += pay;
+  const payPoints = pay === 1 ? 1 - commission : pay; // casino win pays 1 to 1 less 5% commission
+  tally.points += payPoints;
   tally[pay===1?"wins":pay===0?"pushes":"losses"]++;
   round.locked = true;
   const isBest = pick.net === best.net;
   renderMatchup(player, banker, ranking);
   $("reveal").innerHTML = `<div class="notice">
-    <h3 class="result-title">${labels[pay]} · ${signed(pay,0)} pts</h3>
+    <h3 class="result-title">${labels[pay]} · ${signed(payPoints,payPoints===0.95?2:0)} pts</h3>
     <p class="move-feedback${isBest ? " best-move" : ""}"><strong>${isBest ? "You picked a highest-EV move." : "You picked a lower-EV move."}</strong> Your split: ${signed(pick.ev)} pts/deal.</p>
     ${isBest ? "" : `<p>Best split: ${splitText(best, ranking)} · ${signed(best.ev)} pts/deal (${signed(best.ev-pick.ev)} higher).</p>`}
-    <details><summary>Show your pre-reveal odds</summary><p>${odds(pick)}</p><p class="meta">${styleNames[style]}</p></details>
+    ${mode === "casino" && pay === 1 ? `<p class="meta">Win pays 1 to 1 less 5% commission, so this win is worth +0.95 pts.</p>` : ""}
+    <details><summary>Show your pre-reveal odds</summary><p>${odds(pick)}</p><p class="meta">${styleNames[style]}${mode === "casino" ? " · EV after 5% commission" : ""}</p></details>
     </div>`;
   $("lock").hidden = true;
   $("next").hidden = false;
@@ -229,9 +238,10 @@ function calculate() {
     $("calculation").textContent = "Enter four ranks to compare the splits.";
     return;
   }
-  const {gong,ties,style,ranking} = readSettings();
-  const rows = exact(hand,gong,ties,style,ranking);
+  const {gong,ties,style,ranking,commission,mode} = readSettings();
+  const rows = exact(hand,gong,ties,style,ranking,commission);
   $("calculation").innerHTML = `<p class="meta">${rankingNames[ranking]} · ${styleNames[style]} · Exact odds across 194,580 possible banker hands</p>
+    ${mode === "casino" ? `<p class="meta">Win pays 1 to 1 less 5% commission — EV after commission, splits ranked by casino EV.</p>` : `<p class="meta">Even-money scoring.</p>`}
     <div class="split-options">${rows.map(row => {
       const best = row.net === rows[0].net;
       return `<article class="arrangement${best ? " best" : ""}">
@@ -283,7 +293,7 @@ async function showFindings() {
     const pushTies = exact(tieHand,true,"push","mixed",ranking)[0];
     $("research").innerHTML = `
       <section class="research-block"><h3 class="tips-heading"><svg class="tips-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="8" y="4" width="11" height="15" rx="2"/><path d="M5 8v11a3 3 0 0 0 3 3h7m-3-10 1.5-2 1.5 2-1.5 2z"/></svg>How to set your hand</h3>
-      <p class="meta">${rankingNames[ranking]} · Gong on · Even-money scoring</p>
+      <p class="meta">${rankingNames[ranking]} · Gong on · Even-money scoring (precomputed — casino wins pay 1 to 1 less 5% commission, so subtract 5% of the win rate from these EVs)</p>
       <ol class="strategy-tips" role="list">
       <li><h4>Break a pair for Gong when it upgrades the front enough</h4>
       <p>With banker taking ties, break 2–2 if Gong leaves at least 5 points in front. Break 8–8 if it leaves at least 7. Both cutoffs held against both banker styles. Here’s A–2–8–8 against the weak-hand banker.</p>
@@ -334,7 +344,29 @@ for (const id of ["gong","ties","banker","ranking"]) $(id).onchange = () => {
   if (activeTab==="calculate") calculate();
   if (activeTab==="findings") showFindings();
 };
+
+function applyMode() {
+  const mode = $("mode").value;
+  $("rules-mode").value = mode;
+  const locked = mode === "casino";
+  $("gong").disabled = locked;
+  $("ties").disabled = locked;
+  $("banker").disabled = locked;
+  $("ranking").disabled = locked;
+  $("mode-note").textContent = locked
+    ? "Casino mode locks these to RWS: RWS rankings, Gong on, banker takes ties, House Way banker, 5% commission on wins."
+    : "Home Game: every rule is yours to change. Try House Way (RWS chart) as a banker style to compare it with Max weak / Max strong.";
+  for (const el of document.querySelectorAll(".casino-only")) el.hidden = !locked;
+  for (const el of document.querySelectorAll(".home-only")) el.hidden = locked;
+  if (round && !round.locked) renderPlay();
+  renderScore();
+  if (activeTab==="calculate") calculate();
+  if (activeTab==="findings") showFindings();
+}
+$("mode").onchange = applyMode;
+$("rules-mode").onchange = () => { $("mode").value = $("rules-mode").value; applyMode(); };
 selectInput(0);
+applyMode();
 renderScore();
 nextRound();
 

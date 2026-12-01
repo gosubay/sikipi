@@ -53,7 +53,82 @@ export function splits(hand, gong, ranking) {
     });
 }
 
-export function bankerSplit(options, style) {
+const pointValue = rank => rank < 9 ? rank + 1 : 0;
+const pointTotal = cards => cards.reduce((n, rank) => n + pointValue(rank), 0) % 10;
+const isGongHand = (cards, gong) => gong && cards.length === 2
+  && Math.min(...cards) === 1 && Math.max(...cards) === 7;
+const handOutcome = (cards, gong) => isGongHand(cards, gong) ? "Gong" : pointTotal(cards);
+const sameCards = (a, b) => [...a].sort((x, y) => x - y).join(",") === [...b].sort((x, y) => x - y).join(",");
+const containsCards = (hand, cards) => cards.every(c => hand.includes(c));
+
+// RWS Si Ki Pi Version 4, Appendix I (House Way). options are the splits
+// returned by splits(): each split has top (Low hand cards), bottom (High
+// hand cards), low/high (RWS scores). Decisions are made on point totals
+// and card combinations, not by maximising the 5-card-style back hand.
+export function houseWaySplit(options, gong = true, ranking = "rws") {
+  const hand = [...options[0].top, ...options[0].bottom];
+  const counts = new Map();
+  for (const rank of hand) counts.set(rank, (counts.get(rank) || 0) + 1);
+  const pairs = [...counts.entries()].filter(([, n]) => n >= 2).map(([rank]) => rank);
+  const keepPair = pairRank => options.find(split =>
+    (sameCards(split.top, [pairRank, pairRank]) || sameCards(split.bottom, [pairRank, pairRank])));
+  const splitPair = pairRank => options.find(split =>
+    split.top.includes(pairRank) && split.bottom.includes(pairRank));
+  if (pairs.length === 2) {
+    // Two pairs: keep both pairs, one in each hand.
+    return options.find(split => split.top[0] === split.top[1] && split.bottom[0] === split.bottom[1]);
+  }
+  if (pairs.length === 1) {
+    const pairRank = pairs[0];
+    const split = splitPair(pairRank);
+    if (split) {
+      const [first, second] = [handOutcome(split.top, gong), handOutcome(split.bottom, gong)];
+      const allowed = (a, b) => {
+        const pair = [a, b].sort((x, y) => String(x).localeCompare(String(y)));
+        return (pair[0] === 7 && pair[1] === 9) || (pair[0] === 8 && pair[1] === 8)
+          || (pair[0] === 8 && pair[1] === 9) || (pair[0] === 7 && pair[1] === "Gong")
+          || (pair[0] === 8 && pair[1] === "Gong") || (pair[0] === 9 && pair[1] === "Gong");
+      };
+      if (pairRank === 8) {
+        // Pair of 9s (rank index 8): split only if both hands total 9.
+        if (pointTotal(split.top) === 9 && pointTotal(split.bottom) === 9) return split;
+      } else if ([7, 6, 5, 2, 1].includes(pairRank)) {
+        // Pairs of 8s/7s/6s/3s/2s: split only for the listed (Low, High) combos.
+        if (allowed(first, second)) return split;
+      }
+    }
+    return keepPair(pairRank);
+  }
+  // No pair.
+  if (containsCards(hand, [1, 7])) {
+    // 2 + 8: Gong goes in the High Hand, the other two cards form the Low Hand.
+    return options.find(split => sameCards(split.bottom, [1, 7]));
+  }
+  if (containsCards(hand, [0, 1, 2, 3])) return options.find(split => sameCards(split.top, [0, 2]) && sameCards(split.bottom, [1, 3]));
+  if (containsCards(hand, [0, 1, 2, 4])) return options.find(split => sameCards(split.top, [0, 2]) && sameCards(split.bottom, [1, 4]));
+  // Otherwise: maximise the Low Hand point total, with the Appendix I
+  // K/Q/J/10 placement rules as tie-breakers.
+  const lowPoint = split => pointTotal(split.top);
+  const bestLow = Math.max(...options.map(lowPoint));
+  let tied = options.filter(split => lowPoint(split) === bestLow);
+  if (tied.length > 1) {
+    const pictures = hand.filter(rank => rank >= 9);
+    const highPicture = pictures.length ? Math.max(...pictures) : null;
+    if (pictures.length === 2) {
+      const rest = hand.filter(rank => rank < 9);
+      const highGoesHigh = rest.includes(8) || rest.includes(0); // a 9 or an Ace among the rest
+      const wanted = tied.filter(split => highGoesHigh ? split.bottom.includes(highPicture) : split.top.includes(highPicture));
+      if (wanted.length) tied = wanted;
+    } else if (pictures.length === 3) {
+      const wanted = tied.filter(split => split.bottom.includes(highPicture));
+      if (wanted.length) tied = wanted;
+    }
+  }
+  return tied.reduce((best, split) => (split.low * scoreSlots + split.high) > (best.low * scoreSlots + best.high) ? split : best);
+}
+
+export function bankerSplit(options, style, gong = true, ranking = "rws") {
+  if (style === "houseway") return houseWaySplit(options, gong, ranking);
   const priority = style === "weak"
     ? split => split.low * scoreSlots + split.high
     : setKey;
@@ -78,26 +153,29 @@ for (let a=0;a<13;a++) for (let b=a;b<13;b++) for (let c=b;c<13;c++) for (let d=
 
 const tableCache = new Map();
 
-function bankerTable(gong, ranking) {
-  const cacheKey = `${ranking}:${gong}`;
+function bankerTable(gong, ranking, includeHouseway = false) {
+  const cacheKey = `${ranking}:${gong}:${includeHouseway ? "houseway" : "std"}`;
   if (!tableCache.has(cacheKey)) {
+    const tableStyles = includeHouseway ? [...styles, "houseway"] : styles;
     tableCache.set(cacheKey, patterns.map(({hand, weights}) => {
       const options = splits(hand,gong,ranking);
-      return { weights, scores: styles.map(style => setKey(bankerSplit(options,style))) };
+      return { weights, scores: tableStyles.map(style => setKey(bankerSplit(options,style,gong,ranking))) };
     }));
   }
   return tableCache.get(cacheKey);
 }
 
-export function exact(hand, gong, ties, banker, ranking) {
-  return exactForStyles(hand, gong, ties, ranking)[banker];
+export function exact(hand, gong, ties, banker, ranking, commission = 0) {
+  const includeHouseway = banker === "houseway";
+  return exactForStyles(hand, gong, ties, ranking, commission, includeHouseway)[banker];
 }
 
-export function exactForStyles(hand, gong, ties, ranking = "points") {
+export function exactForStyles(hand, gong, ties, ranking = "points", commission = 0, includeHouseway = false) {
   const available = Array(13).fill(4);
   for (const rank of hand) available[rank]--;
-  const distributions = styles.map(() => new Map());
-  for (const { weights, scores } of bankerTable(gong, ranking)) {
+  const tableStyles = includeHouseway ? [...styles, "houseway"] : styles;
+  const distributions = tableStyles.map(() => new Map());
+  for (const { weights, scores } of bankerTable(gong, ranking, includeHouseway)) {
     let weight = 1;
     for (const [rank,count] of weights) weight *= choose[available[rank]][count];
     if (weight) {
@@ -112,15 +190,19 @@ export function exactForStyles(hand, gong, ties, ranking = "points") {
     }
     return counts;
   }));
+  // EV after commission: a win pays (1 - commission), a loss costs 1.
+  // commission = 0 keeps the old even-money EV (win - loss).
   const summarize = (counts, divisor) => options.map((split,i) => {
     const [loss,push,win] = counts[i].map(n => n/divisor);
-    return {...split, win, push, loss, ev: win-loss, net: counts[i][2]-counts[i][0]};
+    return {...split, win, push, loss, ev: win * (1 - commission) - loss, net: counts[i][2] * (1 - commission) - counts[i][0]};
   }).sort((a,b) => b.net-a.net);
-  return {
+  const out = {
     weak: summarize(rows[0],bankerHands),
     strong: summarize(rows[1],bankerHands),
     mixed: summarize(rows[0].map((counts,i) => counts.map((n,j) => n+rows[1][i][j])),2*bankerHands),
   };
+  if (includeHouseway) out.houseway = summarize(rows[2],bankerHands);
+  return out;
 }
 
 export function deal(random = Math.random) {

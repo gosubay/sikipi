@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Play Si Ki Pi, compare exact odds for any four cards, and explore the best ways to split your hand.">
 <title>Si Ki Pi | Play &amp; Calculate</title>
-<link rel="stylesheet" href="./style.css?v=rws-rankings">
-<script type="module" src="./app.mjs?v=rws-rankings"></script>
+<link rel="stylesheet" href="./style.css?v=casino-mode">
+<script type="module" src="./app.mjs?v=casino-mode"></script>
 </head>
 <body>
 <main>
@@ -20,9 +20,11 @@
 <button type="button" data-tab="rules">Rules</button>
 </nav>
 <section id="settings" aria-label="House rules">
+<label class="mode-control">Mode <select id="mode"><option value="casino" selected>Casino Rules (RWS)</option><option value="home">Home Game</option></select></label>
 <label><input type="checkbox" id="gong" checked> 2–8 Gong</label>
 <label>Ties <select id="ties"><option value="banker">Banker takes the side</option><option value="push">Round pushes</option></select></label>
-<details><summary>Banker style</summary><select id="banker" aria-label="Banker strategy"><option value="weak">Maximize weak hand</option><option value="strong">Maximize strong hand</option><option value="mixed">50/50 mix</option></select></details>
+<details><summary>Banker style</summary><select id="banker" aria-label="Banker strategy"><option value="weak">Maximize weak hand</option><option value="strong">Maximize strong hand</option><option value="mixed">50/50 mix</option><option value="houseway">House Way (RWS chart)</option></select></details>
+<p id="mode-note" class="mode-note" role="status"></p>
 </section>
 <section id="play" class="panel">
 <div class="panel-heading"><div><h2>Set your hand</h2><p>Drag a card, or tap a card and then a slot.</p></div><button id="reset" class="quiet">Reset score</button></div>
@@ -64,11 +66,21 @@
 <section id="rules" class="panel" aria-labelledby="rules-heading" hidden>
 <div class="panel-heading"><div><h2 id="rules-heading">How to play Si Ki Pi</h2><p>Hand rankings and house rules</p></div></div>
 
+<div class="rules-mode">
+<label>Mode <select id="rules-mode"><option value="casino" selected>Casino Rules (RWS)</option><option value="home">Home Game</option></select></label>
+<span class="rules-note">Synced with the Mode selector above the tabs.</span>
+</div>
+
+<div class="casino-callout casino-only">
+<strong>Casino Rules (RWS) — Si Ki Pi Version 4</strong>
+<p>Approved by Singapore's Gambling Regulatory Authority (GRA), effective 8 May 2026. The dealer follows the House Way chart below — he does not simply maximise one hand. A win pays 1 to 1, less 5% commission to the House.</p>
+</div>
+
 <section class="rules-block ranking-rules">
 <h3>Choose a hand ranking</h3>
 <p><strong>RWS rankings</strong> is the default. When two ordinary hands have the same nonzero total, the published RWS ranking table decides which card combination wins. K–6 beats 2–4 at 6 points, and A–K beats A–Q at 1. Suits have no effect. Two ordinary zero-point hands still tie.</p>
 <p><strong>Points only</strong> compares ordinary hands by total alone, so K–6 and 2–4 tie. Pairs and Gong keep their usual ranks.</p>
-<p class="rules-note">The Hand ranking menu at the top right changes hand order, comparisons and odds across the app. Gong, ties and banker style have their own controls. Both rankings use even-money scoring and the app’s banker strategies.</p>
+<p class="rules-note">The Hand ranking menu at the top right changes hand order, comparisons and odds across the app. Gong, ties and banker style have their own controls. Casino mode locks these to RWS and charges 5% commission on wins; Home Game mode uses even-money scoring and your chosen rules.</p>
 </section>
 <div class="rules-basics">
 <section class="rules-block">
@@ -126,6 +138,7 @@
   <li><strong>−1</strong> Lose both</li>
 </ul>
 <p class="rules-note">By default, the banker takes any tied row. With <strong>Round pushes</strong> selected, a tie on either row makes the round worth 0.</p>
+<p class="rules-note casino-only">In Casino mode a win is worth +0.95 after the 5% commission; a loss is still −1 and a push is 0.</p>
 </section>
 
 <section class="rules-block rules-round">
@@ -152,7 +165,47 @@
 <p class="rules-push"><strong>Push · 0 points</strong> You win the weak row and lose the strong row.</p>
 </section>
 
-<p class="meta notice">Both variants omit side bets, commission and special payouts.</p>
+<section class="rules-block rules-round casino-only">
+<h3>Banker’s decision chart — RWS House Way (Appendix I)</h3>
+<p>The dealer must set his hand this way. This is the chart the Casino mode banker follows.</p>
+<div class="table-wrap"><table class="houseway-table">
+<thead><tr><th scope="col">Hand dealt (4 cards)</th><th scope="col">High Hand (strong)</th><th scope="col">Low Hand (weak)</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><th scope="row">One pair</th><td>The pair, in one hand</td><td>The other two cards</td><td>Keep the pair together, except: pair of 9s splits only if both hands total 9; pairs of 8s, 7s, 6s, 3s or 2s split only if the two hands make (7, 9), (8, 8), (8, 9), (7, Gong), (8, Gong) or (9, Gong).</td></tr>
+<tr><th scope="row">Two pairs</th><td>One pair</td><td>The other pair</td><td>Keep both pairs, one in each hand.</td></tr>
+<tr><th scope="row">No pair, with 2 + 8</th><td>2–8 Gong</td><td>The other two cards</td><td>The Gong always goes in the High Hand.</td></tr>
+<tr><th scope="row">A–2–3–4</th><td>2–4 (6 points)</td><td>A–3 (4 points)</td><td>Fixed split.</td></tr>
+<tr><th scope="row">A–2–3–5</th><td>2–5 (7 points)</td><td>A–3 (4 points)</td><td>Fixed split.</td></tr>
+<tr><th scope="row">Otherwise (no pair, no Gong)</th><td>The higher point-total hand</td><td>Maximise the Low Hand point total</td><td>If two cards are K/Q/J/10, the higher one goes in the Low Hand — unless the remaining cards include a 9 or an Ace, in which case it goes in the High Hand. If three cards are K/Q/J/10 and the Low Hand is 0 points, the highest of the three goes in the High Hand.</td></tr>
+</tbody>
+</table></div>
+<p class="rules-note">Dealer wins all exact ties on either row, including when both hands are 0 points. If the dealer’s hand is arranged incorrectly, it is reset to House Way.</p>
+</section>
+
+<section class="rules-block rules-round casino-only">
+<h3>Settlement — Casino mode</h3>
+<p>Win both rows: <strong>1 to 1, less 5% commission</strong> to the House. Win one / lose one: Stand Off, no payment. Lose both: lose the bet.</p>
+<div class="table-wrap"><table class="houseway-table">
+<thead><tr><th scope="col">Bonus Bet (player’s or dealer’s 4 cards)</th><th scope="col">Pays</th></tr></thead>
+<tbody>
+<tr><th scope="row">Four of a Kind</th><td>100 to 1</td></tr>
+<tr><th scope="row">Three of a Kind</th><td>20 to 1</td></tr>
+<tr><th scope="row">Two Pairs</th><td>12 to 1</td></tr>
+<tr><th scope="row">Pair</th><td>1 to 1</td></tr>
+</tbody>
+</table></div>
+<p class="rules-note">No commission is charged on a winning Bonus Bet. Only the best qualifying Bonus Hand pays. The calculator’s EV is after the 5% commission on main-bet wins; Bonus Bet payouts are not included in the EV.</p>
+</section>
+
+<section class="rules-block rules-round home-only">
+<h3>Home Game</h3>
+<p>The banker is <strong>not</strong> locked to the House Way chart and may set the Low and High hands freely, as long as the High hand ranks at or above the Low hand.</p>
+<p>Common house choices: a rotating banker (so everyone shares the “banker wins ties” advantage, with no 5% commission), exact ties as a true push instead of a banker win, and Gong on or off. “Foul” is not a casino concept in Si Ki Pi — the High hand must rank at or above the Low hand by arrangement, and this app already prevents a weak row ranking above the strong row.</p>
+<p class="rules-note">In Home Game mode you can also pick “House Way (RWS chart)” as the banker style, to compare it with Max weak and Max strong.</p>
+</section>
+
+<p class="meta notice casino-only">Casino mode: RWS Si Ki Pi Version 4 (GRA, 8 May 2026). The Bonus Bet is shown above; its payouts are not included in the calculator EV.</p>
+<p class="meta notice home-only">Home Game mode: even-money scoring, rules as selected above.</p>
 </section>
 <footer>Practice game · Based on your selected house rules</footer>
 </main>

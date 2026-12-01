@@ -145,3 +145,15 @@ th:first-child,td:first-child{text-align:left}
 footer{text-align:center;font-size:.8rem;margin-top:16px}
 @media(max-width:380px){.panel-heading{gap:8px}nav button{font-size:.84rem}.quiet{padding:6px}}
 
+/* Casino mode */
+.mode-control{font-weight:700;color:var(--ink)}
+.mode-note{flex-basis:100%;margin:0;font-size:.85rem}
+select:disabled,input:disabled{opacity:.55;cursor:default}
+.rules-mode{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:16px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.rules-mode label{font-weight:700}
+.casino-callout{border:1px solid var(--gold);border-radius:12px;background:#2a3d2c;padding:12px 16px;margin-bottom:18px}
+.casino-callout strong{color:var(--gold)}
+.casino-callout p{margin-top:5px;color:var(--ink);font-size:.92rem}
+.houseway-table th,.houseway-table td{white-space:normal;text-align:left;vertical-align:top}
+.houseway-table th{font-weight:700}
+.houseway-table td:first-child{font-weight:650}
