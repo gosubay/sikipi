@@ -1,4 +1,4 @@
-import { arrange, bankerSplit, deal, exact, ranks, rating, result, score, setKey, splits } from "./solver.mjs?v=casino-mode";
+import { arrange, bankerSplit, deal, exact, ranks, rating, result, score, setKey, splits } from "./solver.mjs?v=visual-rules";
 
 const $ = id => document.getElementById(id);
 const inputs = [...$("inputs").querySelectorAll("input")];
@@ -227,6 +227,84 @@ function splitRow(label, cards, value, ranking) {
   </div>`;
 }
 
+
+/* ---- Visual rules diagrams (Rules tab) ----
+   Cards are {r: rank index, s: suit}. Suits are visual only — Si Ki Pi
+   ranking ignores them — but each 4-card hand uses four different suits
+   so it looks like a real deal. Hand labels come from solver score/rating,
+   so they can't drift from the app's own rules. */
+const C = (r, s) => ({r, s});
+const SUIT_NAMES = {"♠":"spades", "♥":"hearts", "♦":"diamonds", "♣":"clubs"};
+const cardName = card => `${ranks[card.r]} of ${SUIT_NAMES[card.s]}`;
+const visualCard = card => `<span class="vcard${card.s === "♥" || card.s === "♦" ? " red" : ""}"><span class="vcard-rank">${ranks[card.r]}</span><span class="vcard-pip" aria-hidden="true">${card.s}</span><span class="vcard-rank vcard-rank-bottom" aria-hidden="true">${ranks[card.r]}</span></span>`;
+const visualHand = cards => `<span class="vhand" role="img" aria-label="${cards.map(cardName).join(", ")}">${cards.map(visualCard).join("")}</span>`;
+const handLabel = cards => rating(score(cards[0].r, cards[1].r, true, "rws"), "rws");
+const vset = (chip, cards, extra = "") => `<div class="vset"><span class="vchip vchip-${chip.toLowerCase()}">${chip}</span>${visualHand(cards)}<span class="vlabel">${handLabel(cards)}</span>${extra}</div>`;
+const fullDiagram = d => {
+  const low = d.low.map(i => d.dealt[i]);
+  const high = d.high.map(i => d.dealt[i]);
+  return `<div class="vdiagram"><div class="vdealt">${visualHand(d.dealt)}</div><div class="varrow" aria-hidden="true">↓</div>${vset("LOW", low)}${vset("HIGH", high)}</div>`;
+};
+
+const INTRO = {dealt:[C(1,"♠"),C(7,"♥"),C(12,"♦"),C(8,"♣")], low:[2,3], high:[0,1]};
+
+const RULE_DIAGRAMS = [
+  {dealt:[C(8,"♠"),C(8,"♥"),C(2,"♦"),C(5,"♣")], low:[2,3], high:[0,1], why:"Pair stays together — splitting wouldn't make both hands 9."},
+  {dealt:[C(8,"♠"),C(8,"♥"),C(12,"♦"),C(11,"♣")], low:[3,1], high:[2,0], why:"Pair of 9s splits — both hands make 9."},
+  {dealt:[C(1,"♠"),C(1,"♥"),C(7,"♦"),C(4,"♣")], low:[1,3], high:[0,2], why:"Pair of 2s splits — 7 and Gong."},
+  {dealt:[C(1,"♠"),C(7,"♥"),C(12,"♦"),C(8,"♣")], low:[2,3], high:[0,1], why:"No pair — the Gong goes in the High Hand."},
+  {dealt:[C(0,"♠"),C(1,"♥"),C(2,"♦"),C(3,"♣")], low:[0,2], high:[1,3], why:"Fixed split: Low 4, High 6."},
+  {dealt:[C(0,"♠"),C(1,"♥"),C(2,"♦"),C(4,"♣")], low:[0,2], high:[1,3], why:"Fixed split: Low 4, High 7."},
+  {dealt:[C(0,"♠"),C(0,"♥"),C(12,"♦"),C(12,"♣")], low:[2,3], high:[0,1], why:"Both pairs stay together, one in each hand."},
+  {dealt:[C(12,"♠"),C(11,"♥"),C(8,"♦"),C(1,"♣")], low:[1,3], high:[0,2], why:"Two picture cards and a 9 in the rest — the higher picture (K) goes High."},
+  {dealt:[C(0,"♠"),C(1,"♥"),C(3,"♦"),C(6,"♣")], low:[1,2], high:[0,3], why:"Otherwise — maximise the Low Hand total (6)."},
+];
+const hwRow = d => {
+  const low = d.low.map(i => d.dealt[i]);
+  const high = d.high.map(i => d.dealt[i]);
+  return `<tr><td>${visualHand(d.dealt)}</td><td class="vmini">${vset("LOW", low)}${vset("HIGH", high)}</td><td>${d.why}</td></tr>`;
+};
+
+const LADDER = [
+  {cards:[C(0,"♠"),C(0,"♥")], name:"Pairs", note:"A–A is highest, down to 2–2."},
+  {cards:[C(1,"♠"),C(7,"♥")], name:"2–8 Gong", note:"Beats 9 points. Scores 0 with Gong off."},
+  {cards:[C(0,"♠"),C(7,"♥")], name:"9 points", note:"A–8 is the strongest 9."},
+  {cards:[C(12,"♠"),C(11,"♥")], name:"0 points", note:"K–Q — the weakest hand."},
+];
+const ladderHTML = LADDER.map((rung, i) => `<div class="vrung"><span class="vrung-rank" aria-hidden="true">${i + 1}</span>${visualHand(rung.cards)}<div><strong>${rung.name}</strong><span>${rung.note}</span></div></div>`).join("");
+
+const SETTLE = [
+  {result:"Win both", points:"+1", cls:"win", note:"Casino: +0.95 after the 5% commission.", you:{low:[C(12,"♠"),C(8,"♥")], high:[C(0,"♦"),C(0,"♣")]}, banker:{low:[C(2,"♠"),C(3,"♥")], high:[C(3,"♦"),C(3,"♣")]}},
+  {result:"Stand Off", points:"0", cls:"push", note:"Win one, lose one — no payment either way.", you:{low:[C(12,"♠"),C(8,"♥")], high:[C(1,"♦"),C(7,"♣")]}, banker:{low:[C(2,"♠"),C(3,"♥")], high:[C(3,"♦"),C(3,"♣")]}},
+  {result:"Lose both", points:"−1", cls:"loss", note:"", you:{low:[C(2,"♠"),C(3,"♥")], high:[C(1,"♦"),C(7,"♣")]}, banker:{low:[C(12,"♠"),C(8,"♥")], high:[C(3,"♦"),C(3,"♣")]}},
+];
+const outcomeChip = (you, banker) => {
+  const y = score(you[0].r, you[1].r, true, "rws");
+  const b = score(banker[0].r, banker[1].r, true, "rws");
+  if (y > b) return `<span class="voutcome voutcome-win">Win</span>`;
+  if (y < b) return `<span class="voutcome voutcome-loss">Loss</span>`;
+  return `<span class="voutcome">Tie → Banker</span>`;
+};
+const seatHTML = (title, seat, other) => `<div class="vseat"><h4>${title}</h4>${vset("LOW", seat.low, other ? outcomeChip(seat.low, other.low) : "")}${vset("HIGH", seat.high, other ? outcomeChip(seat.high, other.high) : "")}</div>`;
+const versusHTML = s => `<figure class="vversus"><figcaption><strong class="vresult vresult-${s.cls}">${s.result} · ${s.points}</strong>${s.note ? `<span>${s.note}</span>` : ""}</figcaption><div class="vversus-seats">${seatHTML("You", s.you, s.banker)}${seatHTML("Banker", s.banker, null)}</div></figure>`;
+
+const BONUS = [
+  {cards:[C(0,"♠"),C(0,"♥"),C(0,"♦"),C(0,"♣")], name:"Four of a Kind", pays:"100 to 1"},
+  {cards:[C(12,"♠"),C(12,"♥"),C(12,"♦"),C(1,"♣")], name:"Three of a Kind", pays:"20 to 1"},
+  {cards:[C(11,"♠"),C(11,"♥"),C(8,"♦"),C(8,"♣")], name:"Two Pairs", pays:"12 to 1"},
+  {cards:[C(10,"♠"),C(10,"♥"),C(2,"♦"),C(4,"♣")], name:"Pair", pays:"1 to 1"},
+];
+const bonusHTML = `<div class="table-wrap"><table class="houseway-table visual"><thead><tr><th scope="col">Bonus Bet — your or the dealer’s 4 cards</th><th scope="col">Pays</th></tr></thead><tbody>${BONUS.map(b => `<tr><th scope="row"><span class="vbonus-name">${b.name}</span>${visualHand(b.cards)}</th><td>${b.pays}</td></tr>`).join("")}</tbody></table></div>`;
+
+function renderRules() {
+  const set = (key, html) => { const el = document.querySelector(`[data-diagram="${key}"]`); if (el) el.innerHTML = html; };
+  set("split-intro", fullDiagram(INTRO));
+  set("ladder", ladderHTML);
+  set("settle", SETTLE.map(versusHTML).join(""));
+  set("houseway", `<div class="table-wrap"><table class="houseway-table visual"><thead><tr><th scope="col">Dealt</th><th scope="col">House Way set</th><th scope="col">Why</th></tr></thead><tbody>${RULE_DIAGRAMS.map(hwRow).join("")}</tbody></table></div>`);
+  set("bonus", bonusHTML);
+}
+
 function calculate() {
   const values = inputs.map(normalized);
   const hand = values.map(value => ranks.indexOf(value));
@@ -366,6 +444,7 @@ function applyMode() {
 $("mode").onchange = applyMode;
 $("rules-mode").onchange = () => { $("mode").value = $("rules-mode").value; applyMode(); };
 selectInput(0);
+renderRules();
 applyMode();
 renderScore();
 nextRound();

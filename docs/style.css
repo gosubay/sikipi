@@ -110,33 +110,11 @@ h3{font-size:18px}
 .move-feedback.best-move strong{color:#c3f0c9}
 .rules-basics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .rules-block{min-width:0}
-.rules-basics>.rules-block,.rules-matchup,.rules-outcomes li{border:1px solid var(--line);border-radius:12px;background:var(--green)}
+.rules-basics>.rules-block{border:1px solid var(--line);border-radius:12px;background:var(--green)}
 .rules-basics>.rules-block{padding:clamp(12px,3vw,18px)}
 .rules-block p{margin-top:6px}
-.rules-cards{display:block;flex:none;color:#19281f}
-.rules-cards rect{fill:#faf1dc;stroke:#dfd0ae;stroke-width:1.5}
-.rules-cards text{fill:currentColor;text-anchor:middle;font:700 20px Georgia,serif}
-.rules-deal{display:grid;justify-items:center;gap:6px;margin:14px 0 0}
-.rules-arrow{fill:none;stroke:var(--gold);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.rules-split{width:100%;display:grid;gap:5px}
-.rules-split>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.9rem}
-.rules-deal figcaption,.rules-note,.rules-ranking span,.rules-matchup td span{color:var(--muted);font-size:.875rem}
-.rules-ranking{list-style:none;margin:9px 0 0;padding:0}
-.rules-ranking li{display:flex;align-items:center;gap:10px;padding:7px 0}
-.rules-ranking li+li{border-top:1px solid var(--line)}
-.rules-ranking strong,.rules-ranking span,.rules-matchup td span{display:block}
+.rules-note{color:var(--muted);font-size:.875rem}
 .rules-round{margin-top:22px}
-.rules-outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;margin:10px 0;padding:0}
-.rules-outcomes li{padding:8px 4px;text-align:center;font-size:.82rem;line-height:1.35}
-.rules-outcomes strong{display:block;color:var(--gold);font-size:1.25rem}
-.rules-matchup{border-collapse:separate;border-spacing:0}
-.rules-matchup th,.rules-matchup td{text-align:left;vertical-align:middle;white-space:normal;padding:8px clamp(6px,2vw,14px)}
-.rules-matchup tbody tr:last-child>*{border-bottom:0}
-.rules-matchup td span{margin-top:3px}
-.rules-side-result{margin-left:3px;color:var(--gold)}
-.rules-side-win{color:#c3f0c9}
-.rules-push{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:.9rem}
-.rules-push strong{color:var(--gold)}
 @media(max-width:640px){.rules-basics{grid-template-columns:1fr}}
 .table-wrap{overflow:auto}
 table{width:100%;border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
@@ -157,3 +135,56 @@ select:disabled,input:disabled{opacity:.55;cursor:default}
 .houseway-table th,.houseway-table td{white-space:normal;text-align:left;vertical-align:top}
 .houseway-table th{font-weight:700}
 .houseway-table td:first-child{font-weight:650}
+
+/* Visual rules diagrams */
+.rules-caption{color:var(--muted);font-size:.92rem;margin-top:6px}
+.rules-suit-note{margin-bottom:4px}
+.vcard{position:relative;display:inline-block;width:44px;height:60px;color:#19281f;background:#faf1dc;border:1px solid #dfd0ae;border-radius:7px;box-shadow:0 2px 0 #a5926f;font:700 20px/1 Georgia,serif}
+.vcard.red{color:#b3261e}
+.vcard-rank{position:absolute;top:3px;left:5px;font-size:15px;line-height:1}
+.vcard-rank-bottom{top:auto;left:auto;right:5px;bottom:3px;transform:rotate(180deg)}
+.vcard-pip{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
+.vhand{display:inline-flex;gap:5px;flex:none}
+.vdiagram{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:12px}
+.varrow{color:var(--gold);font-size:20px;line-height:1}
+.vset{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin-top:6px}
+.vchip{flex:none;font-size:.68rem;font-weight:800;letter-spacing:.08em;padding:3px 7px;border-radius:20px}
+.vchip-low{color:#1e281f;background:var(--gold)}
+.vchip-high{color:#d1f8d6;background:#204c38;border:1px solid #8cca9b}
+.vlabel{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.vladder{display:grid;gap:6px;margin-top:10px}
+.vrung{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--green)}
+.vrung-rank{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--gold);color:#1e281f;font-weight:800;font-size:.8rem}
+.vrung strong,.vrung span{display:block}
+.vrung span{color:var(--muted);font-size:.85rem}
+.vversus{margin:14px 0 0}
+.vversus figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;margin-bottom:6px}
+.vresult{font-size:1.05rem}
+.vresult-win{color:#c3f0c9}
+.vresult-loss,.vresult-push{color:var(--gold)}
+.vversus figcaption span{color:var(--muted);font-size:.85rem}
+.vversus-seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vseat{min-width:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--green)}
+.vseat h4{margin-bottom:2px;text-align:center;font-size:.9rem}
+.vseat .vset:first-child{margin-top:4px}
+.voutcome{margin-left:auto;flex:none;font-size:.75rem;font-weight:700}
+.voutcome-win{color:#c3f0c9}
+.voutcome-loss{color:var(--gold)}
+.houseway-table.visual .vcard{width:30px;height:40px;font-size:14px;border-radius:5px}
+.houseway-table.visual .vcard-rank{font-size:11px;top:2px;left:4px}
+.houseway-table.visual .vcard-rank-bottom{top:auto;left:auto;right:4px;bottom:2px}
+.houseway-table.visual .vcard-pip{font-size:15px}
+.houseway-table.visual .vhand{gap:3px}
+.houseway-table.visual .vset{padding:4px 6px;margin-top:4px;gap:6px}
+.houseway-table.visual .vset:first-child{margin-top:0}
+.houseway-table.visual .vlabel{font-size:.78rem}
+.houseway-table.visual .vchip{font-size:.6rem;padding:2px 5px}
+.vbonus-name{display:block;margin-bottom:4px}
+.rules-details{margin-top:12px}
+.rules-details p{margin-top:6px;color:var(--muted);font-size:.9rem}
+@media(max-width:640px){
+  .vversus-seats{grid-template-columns:1fr}
+  .vcard{width:38px;height:52px;font-size:18px}
+  .vcard-pip{font-size:19px}
+  .vlabel{font-size:.78rem}
+}

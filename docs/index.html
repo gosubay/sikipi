@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Play Si Ki Pi, compare exact odds for any four cards, and explore the best ways to split your hand.">
 <title>Si Ki Pi | Play &amp; Calculate</title>
-<link rel="stylesheet" href="./style.css?v=casino-mode">
-<script type="module" src="./app.mjs?v=casino-mode"></script>
+<link rel="stylesheet" href="./style.css?v=visual-rules">
+<script type="module" src="./app.mjs?v=visual-rules"></script>
 </head>
 <body>
 <main>
@@ -64,7 +64,7 @@
 <div id="research" aria-live="polite"></div>
 </section>
 <section id="rules" class="panel" aria-labelledby="rules-heading" hidden>
-<div class="panel-heading"><div><h2 id="rules-heading">How to play Si Ki Pi</h2><p>Hand rankings and house rules</p></div></div>
+<div class="panel-heading"><div><h2 id="rules-heading">How to play Si Ki Pi</h2><p>Four cards, two hands, beat the banker on both sides.</p></div></div>
 
 <div class="rules-mode">
 <label>Mode <select id="rules-mode"><option value="casino" selected>Casino Rules (RWS)</option><option value="home">Home Game</option></select></label>
@@ -73,140 +73,67 @@
 
 <div class="casino-callout casino-only">
 <strong>Casino Rules (RWS) — Si Ki Pi Version 4</strong>
-<p>Approved by Singapore's Gambling Regulatory Authority (GRA), effective 8 May 2026. The dealer follows the House Way chart below — he does not simply maximise one hand. A win pays 1 to 1, less 5% commission to the House.</p>
+<p>Approved by Singapore's Gambling Regulatory Authority (GRA), effective 8 May 2026. The dealer follows the House Way chart below. A win pays 1 to 1, less 5% commission.</p>
 </div>
 
-<section class="rules-block ranking-rules">
-<h3>Choose a hand ranking</h3>
-<p><strong>RWS rankings</strong> is the default. When two ordinary hands have the same nonzero total, the published RWS ranking table decides which card combination wins. K–6 beats 2–4 at 6 points, and A–K beats A–Q at 1. Suits have no effect. Two ordinary zero-point hands still tie.</p>
-<p><strong>Points only</strong> compares ordinary hands by total alone, so K–6 and 2–4 tie. Pairs and Gong keep their usual ranks.</p>
-<p class="rules-note">The Hand ranking menu at the top right changes hand order, comparisons and odds across the app. Gong, ties and banker style have their own controls. Casino mode locks these to RWS and charges 5% commission on wins; Home Game mode uses even-money scoring and your chosen rules.</p>
-</section>
+<p class="rules-note rules-suit-note">The cards below show suits so they look like a real deck — suits never affect Si Ki Pi ranking.</p>
+
 <div class="rules-basics">
 <section class="rules-block">
 <h3>Split four cards</h3>
-<p>You and the banker each get four cards from a standard 52-card deck.</p>
-<figure class="rules-deal">
-  <div class="rules-dealt"><svg class="rules-cards" role="img" aria-label="2 and 8 and K and 9" viewBox="0 0 148 40" width="148" height="40">
-<g transform="translate(0 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">2</text></g>
-<g transform="translate(38 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">8</text></g>
-<g transform="translate(76 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">K</text></g>
-<g transform="translate(114 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">9</text></g>
-</svg></div>
-  <svg class="rules-arrow" aria-hidden="true" viewBox="0 0 24 20" width="24" height="20"><path d="M12 2v14m-5-5 5 5 5-5"/></svg>
-  <div class="rules-split">
-    <div><span>Weak · top row</span><svg class="rules-cards" role="img" aria-label="K and 9" viewBox="0 0 72 40" width="72" height="40">
-<g transform="translate(0 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">K</text></g>
-<g transform="translate(38 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">9</text></g>
-</svg></div>
-    <div><span>Strong · bottom row</span><svg class="rules-cards" role="img" aria-label="2 and 8" viewBox="0 0 72 40" width="72" height="40">
-<g transform="translate(0 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">2</text></g>
-<g transform="translate(38 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">8</text></g>
-</svg></div>
-  </div>
-  <figcaption>Both rows can have the same score.</figcaption>
-</figure>
+<div data-diagram="split-intro"></div>
+<p class="rules-caption">2–8–K–9: the Gong goes High, K–9 (9 points) goes Low.</p>
 </section>
 
 <section class="rules-block">
-<h3>Rank the two-card hands</h3>
-<p>Strongest to weakest</p>
-<ol class="rules-ranking">
-  <li><svg class="rules-cards" role="img" aria-label="A and A" viewBox="0 0 72 40" width="72" height="40">
-<g transform="translate(0 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">A</text></g>
-<g transform="translate(38 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">A</text></g>
-</svg><div><strong>Pairs</strong><span>A-A is highest, then K-K down to 2-2.</span></div></li>
-  <li><svg class="rules-cards" role="img" aria-label="2 and 8" viewBox="0 0 72 40" width="72" height="40">
-<g transform="translate(0 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">2</text></g>
-<g transform="translate(38 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">8</text></g>
-</svg><div><strong>2–8 Gong</strong><span>Beats 9 points. Scores 0 with Gong off.</span></div></li>
-  <li><svg class="rules-cards" role="img" aria-label="K and 9" viewBox="0 0 72 40" width="72" height="40">
-<g transform="translate(0 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">K</text></g>
-<g transform="translate(38 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">9</text></g>
-</svg><div><strong>0–9 points</strong><span>Add the card values and keep the last digit.</span></div></li>
-</ol>
-<p class="rules-note">A = 1, 2–9 = face value, 10/J/Q/K = 0. Suits have no effect.</p>
+<h3>What beats what</h3>
+<p class="rules-caption">Strongest → weakest</p>
+<div data-diagram="ladder"></div>
+<p class="rules-note">A = 1, 2–9 = face value, 10/J/Q/K = 0. Add the two cards, keep the last digit. With Points only, same-total hands tie — K–6 and 2–4 at 6 points are equal. Pairs and Gong keep their ranks.</p>
 </section>
 </div>
 
 <section class="rules-block rules-round">
-<h3>Compare rows with the banker</h3>
-<p>Weak plays weak. Strong plays strong.</p>
-<ul class="rules-outcomes">
-  <li><strong>+1</strong> Win both</li>
-  <li><strong>0</strong> Win one, lose one</li>
-  <li><strong>−1</strong> Lose both</li>
-</ul>
-<p class="rules-note">By default, the banker takes any tied row. With <strong>Round pushes</strong> selected, a tie on either row makes the round worth 0.</p>
-<p class="rules-note casino-only">In Casino mode a win is worth +0.95 after the 5% commission; a loss is still −1 and a push is 0.</p>
-</section>
-
-<section class="rules-block rules-round">
-<h3>Example round</h3>
-<table class="rules-matchup">
-  <thead><tr><th scope="col">Row</th><th scope="col">You</th><th scope="col">Banker</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Weak</th><td><svg class="rules-cards" role="img" aria-label="K and 9" viewBox="0 0 72 40" width="72" height="40">
-<g transform="translate(0 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">K</text></g>
-<g transform="translate(38 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">9</text></g>
-</svg><span>9 points <strong class="rules-side-result rules-side-win">Win</strong></span></td><td><svg class="rules-cards" role="img" aria-label="3 and 4" viewBox="0 0 72 40" width="72" height="40">
-<g transform="translate(0 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">3</text></g>
-<g transform="translate(38 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">4</text></g>
-</svg><span>7 points</span></td></tr>
-    <tr><th scope="row">Strong</th><td><svg class="rules-cards" role="img" aria-label="2 and 8" viewBox="0 0 72 40" width="72" height="40">
-<g transform="translate(0 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">2</text></g>
-<g transform="translate(38 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">8</text></g>
-</svg><span>Gong <strong class="rules-side-result">Loss</strong></span></td><td><svg class="rules-cards" role="img" aria-label="4 and 4" viewBox="0 0 72 40" width="72" height="40">
-<g transform="translate(0 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">4</text></g>
-<g transform="translate(38 0)"><rect x="1" y="1" width="32" height="38" rx="5"/><text x="17" y="26">4</text></g>
-</svg><span>Pair of 4s</span></td></tr>
-  </tbody>
-</table>
-<p class="rules-push"><strong>Push · 0 points</strong> You win the weak row and lose the strong row.</p>
+<h3>Win, push or lose</h3>
+<p class="rules-caption">Weak plays weak. Strong plays strong.</p>
+<div data-diagram="settle"></div>
+<p class="rules-note">A tied row goes to the banker. With <strong>Round pushes</strong>, any tied row makes the round worth 0.</p>
+<p class="rules-note casino-only">Casino win: +0.95 after the 5% commission. Loss: −1. Push: 0.</p>
 </section>
 
 <section class="rules-block rules-round casino-only">
-<h3>Banker’s decision chart — RWS House Way (Appendix I)</h3>
-<p>The dealer must set his hand this way. This is the chart the Casino mode banker follows.</p>
-<div class="table-wrap"><table class="houseway-table">
-<thead><tr><th scope="col">Hand dealt (4 cards)</th><th scope="col">High Hand (strong)</th><th scope="col">Low Hand (weak)</th><th scope="col">Notes</th></tr></thead>
-<tbody>
-<tr><th scope="row">One pair</th><td>The pair, in one hand</td><td>The other two cards</td><td>Keep the pair together, except: pair of 9s splits only if both hands total 9; pairs of 8s, 7s, 6s, 3s or 2s split only if the two hands make (7, 9), (8, 8), (8, 9), (7, Gong), (8, Gong) or (9, Gong).</td></tr>
-<tr><th scope="row">Two pairs</th><td>One pair</td><td>The other pair</td><td>Keep both pairs, one in each hand.</td></tr>
-<tr><th scope="row">No pair, with 2 + 8</th><td>2–8 Gong</td><td>The other two cards</td><td>The Gong always goes in the High Hand.</td></tr>
-<tr><th scope="row">A–2–3–4</th><td>2–4 (6 points)</td><td>A–3 (4 points)</td><td>Fixed split.</td></tr>
-<tr><th scope="row">A–2–3–5</th><td>2–5 (7 points)</td><td>A–3 (4 points)</td><td>Fixed split.</td></tr>
-<tr><th scope="row">Otherwise (no pair, no Gong)</th><td>The higher point-total hand</td><td>Maximise the Low Hand point total</td><td>If two cards are K/Q/J/10, the higher one goes in the Low Hand — unless the remaining cards include a 9 or an Ace, in which case it goes in the High Hand. If three cards are K/Q/J/10 and the Low Hand is 0 points, the highest of the three goes in the High Hand.</td></tr>
-</tbody>
-</table></div>
+<h3>Banker’s decision chart — RWS House Way</h3>
+<p class="rules-caption">The dealer must set his hand this way. This is the chart the Casino mode banker follows.</p>
+<div data-diagram="houseway"></div>
+<details class="rules-details"><summary>Read the full chart wording (Appendix I)</summary>
+<p><strong>One pair.</strong> Keep the pair together, except: a pair of 9s splits only if both hands total 9; pairs of 8s, 7s, 6s, 3s or 2s split only if the two hands make (7, 9), (8, 8), (8, 9), (7, Gong), (8, Gong) or (9, Gong).</p>
+<p><strong>Two pairs.</strong> Keep both pairs, one in each hand.</p>
+<p><strong>No pair, with 2 + 8.</strong> The 2–8 Gong always goes in the High Hand; the other two cards form the Low Hand.</p>
+<p><strong>A–2–3–4.</strong> Fixed split: Low A–3 (4 points), High 2–4 (6 points).</p>
+<p><strong>A–2–3–5.</strong> Fixed split: Low A–3 (4 points), High 2–5 (7 points).</p>
+<p><strong>Otherwise (no pair, no Gong).</strong> Maximise the Low Hand point total. If two cards are K/Q/J/10, the higher one goes in the Low Hand — unless the remaining cards include a 9 or an Ace, in which case it goes in the High Hand. If three cards are K/Q/J/10 and the Low Hand is 0 points, the highest of the three goes in the High Hand.</p>
+</details>
 <p class="rules-note">Dealer wins all exact ties on either row, including when both hands are 0 points. If the dealer’s hand is arranged incorrectly, it is reset to House Way.</p>
 </section>
 
 <section class="rules-block rules-round casino-only">
 <h3>Settlement — Casino mode</h3>
-<p>Win both rows: <strong>1 to 1, less 5% commission</strong> to the House. Win one / lose one: Stand Off, no payment. Lose both: lose the bet.</p>
-<div class="table-wrap"><table class="houseway-table">
-<thead><tr><th scope="col">Bonus Bet (player’s or dealer’s 4 cards)</th><th scope="col">Pays</th></tr></thead>
-<tbody>
-<tr><th scope="row">Four of a Kind</th><td>100 to 1</td></tr>
-<tr><th scope="row">Three of a Kind</th><td>20 to 1</td></tr>
-<tr><th scope="row">Two Pairs</th><td>12 to 1</td></tr>
-<tr><th scope="row">Pair</th><td>1 to 1</td></tr>
-</tbody>
-</table></div>
-<p class="rules-note">No commission is charged on a winning Bonus Bet. Only the best qualifying Bonus Hand pays. The calculator’s EV is after the 5% commission on main-bet wins; Bonus Bet payouts are not included in the EV.</p>
+<p class="rules-caption">Win both rows: 1 to 1, less 5% commission. Win one / lose one: Stand Off. Lose both: lose the bet.</p>
+<div data-diagram="bonus"></div>
+<p class="rules-note">No commission on a winning Bonus Bet. Only the best qualifying Bonus Hand pays. Bonus Bet payouts are not included in the calculator EV.</p>
 </section>
 
 <section class="rules-block rules-round home-only">
 <h3>Home Game</h3>
-<p>The banker is <strong>not</strong> locked to the House Way chart and may set the Low and High hands freely, as long as the High hand ranks at or above the Low hand.</p>
-<p>Common house choices: a rotating banker (so everyone shares the “banker wins ties” advantage, with no 5% commission), exact ties as a true push instead of a banker win, and Gong on or off. “Foul” is not a casino concept in Si Ki Pi — the High hand must rank at or above the Low hand by arrangement, and this app already prevents a weak row ranking above the strong row.</p>
-<p class="rules-note">In Home Game mode you can also pick “House Way (RWS chart)” as the banker style, to compare it with Max weak and Max strong.</p>
+<p>The banker is <strong>not</strong> locked to the House Way chart — he may set Low and High freely, as long as High ranks at or above Low.</p>
+<p>Common house choices: a rotating banker (everyone shares the “banker wins ties” edge, no 5% commission), exact ties as a true push, and Gong on or off. There is no “foul” in Si Ki Pi — the app already prevents a weak row ranking above the strong row.</p>
+<p class="rules-note">In Home Game mode you can also pick “House Way (RWS chart)” as the banker style to compare it with Max weak and Max strong.</p>
 </section>
 
-<p class="meta notice casino-only">Casino mode: RWS Si Ki Pi Version 4 (GRA, 8 May 2026). The Bonus Bet is shown above; its payouts are not included in the calculator EV.</p>
+<p class="meta notice casino-only">Casino mode: RWS Si Ki Pi Version 4 (GRA, 8 May 2026).</p>
 <p class="meta notice home-only">Home Game mode: even-money scoring, rules as selected above.</p>
 </section>
+
 <footer>Practice game · Based on your selected house rules</footer>
 </main>
 </body>
